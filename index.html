@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার ছবি</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            padding: 50px 40px;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f0ff;
+        }
+        
+        .upload-area.has-file {
+            border: 2px solid #667eea;
+            background: white;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .upload-hint {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        #preview.show {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-copy {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-copy:hover {
+            background: #f8f9ff;
+        }
+        
+        .qr-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #eee;
+            display: none;
+        }
+        
+        .qr-section.show {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .qr-url {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            text-align: left;
+        }
+        
+        .qr-url-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        
+        .qr-url-value {
+            font-size: 13px;
+            color: #333;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .copy-icon {
+            cursor: pointer;
+            color: #667eea;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+            text-align: center;
+        }
+        
+        .status-message.show {
+            display: block;
+        }
+        
+        .status-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .status-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📸</div>
+                <div class="upload-text">আপনার ছবি এখানে আপলোড করুন</div>
+                <div class="upload-hint">ক্লিক করুন অথবা ড্র্যাগ করে ছেড়ে দিন</div>
+                <img id="preview" alt="Preview">
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+        
+        <div class="input-group">
+            <label for="title">শিরোনাম (ঐচ্ছিক)</label>
+            <input type="text" id="title" placeholder="যেমন: আমার পণ্য, আমার পোর্টফোলিও...">
+        </div>
+        
+        <div class="input-group">
+            <label for="description">বর্ণনা (ঐচ্ছিক)</label>
+            <textarea id="description" placeholder="ছবি সম্পর্কে কিছু লিখুন..."></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-generate" id="generateBtn">QR কোড তৈরি করুন</button>
+        </div>
+        
+        <div class="status-message" id="statusMessage"></div>
+        
+        <div class="qr-section" id="qrSection">
+            <div class="section-title">আপনার QR কোড</div>
+            <div id="qrcode"></div>
+            <button class="btn-copy" id="downloadBtn">PNG হিসাবে ডাউনলোড করুন</button>
+            <div class="qr-url">
+                <div class="qr-url-label">QR কোড লিঙ্ক:</div>
+                <div class="qr-url-value">
+                    <span id="qrLink"></span>
+                    <span class="copy-icon" id="copyLinkBtn">📋</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>কিভাবে Vercel এ ডিপ্লয় করবেন?</h3>
+            <ol>
+                <li><strong>GitHub এ রেজিস্টার করুন</strong> (github.com) - অথবা GitHub অ্যাকাউন্ট তৈরি করুন</li>
+                <li><strong>একটি নতুন রেপোজিটরি তৈরি করুন</strong> - "image-viewer" নাম দিন</li>
+                <li><strong>এই HTML ফাইলটি রেপোজিটরিতে যোগ করুন</strong> - আপনার ছবির সাথে</li>
+                <li><strong>Vercel এ যান</strong> (vercel.com) এবং GitHub এর সাথে সংযোগ করুন</li>
+                <li><strong>আপনার রেপোজিটরি ইমপোর্ট করুন</strong> - Vercel স্বয়ংক্রিয়ভাবে ডিপ্লয় করবে!</li>
+                <li><strong>আপনার QR কোড শেয়ার করুন</strong> - সবসময় কাজ করবে!</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        let selectedImage = null;
+        let imageData = null;
+        
+        // ফাইল ইনপুট হ্যান্ডলিং
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const preview = document.getElementById('preview');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#764ba2';
+            uploadArea.style.background = '#f0f0ff';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                showStatus('অনুগ্রহ করে একটি ছবি নির্বাচন করুন', 'info');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imageData = e.target.result;
+                preview.src = imageData;
+                preview.classList.add('show');
+                uploadArea.classList.add('has-file');
+                showStatus('ছবি সফলভাবে আপলোড হয়েছে! এখন QR কোড তৈরি করুন', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // QR কোড জেনারেশন
+        const generateBtn = document.getElementById('generateBtn');
+        const qrSection = document.getElementById('qrSection');
+        const qrcode = document.getElementById('qrcode');
+        
+        generateBtn.addEventListener('click', generateQR);
+        
+        function generateQR() {
+            if (!imageData) {
+                showStatus('অনুগ্রহ করে প্রথমে একটি ছবি আপলোড করুন', 'info');
+                return;
+            }
+            
+            const title = document.getElementById('title').value || 'আমার ছবি';
+            const description = document.getElementById('description').value;
+            
+            // HTML পেজ তৈরি করুন
+            const html = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${title}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            padding: 40px 30px;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>${title}</h1>
+        <img src="${imageData}" alt="Image">
+        ${description ? `<p>${description}</p>` : ''}
+        <div class="footer">QR কোড থেকে উন্মোচিত</div>
+    </div>
+</body>
+</html>`;
+            
+            // Data URL তে রূপান্তর করুন
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            // QR কোড তৈরি করুন
+            qrcode.innerHTML = '';
+            new QRCode(qrcode, {
+                text: url,
+                width: 300,
+                height: 300,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // লিঙ্ক দেখান
+            document.getElementById('qrLink').textContent = url.substring(0, 40) + '...';
+            document.getElementById('qrLink').dataset.fullUrl = url;
+            
+            qrSection.classList.add('show');
+            showStatus('✓ QR কোড প্রস্তুত! স্ক্যান করুন এবং দেখুন', 'success');
+        }
+        
+        // ডাউনলোড বাটন
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const canvas = qrcode.querySelector('canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'qrcode.png';
+                link.click();
+                showStatus('QR কোড ডাউনলোড হয়েছে!', 'success');
+            }
+        });
+        
+        // কপি লিঙ্ক বাটন
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const fullUrl = document.getElementById('qrLink').dataset.fullUrl;
+            if (fullUrl) {
+                navigator.clipboard.writeText(fullUrl).then(() => {
+                    showStatus('লিঙ্ক ক্লিপবোর্ডে কপি হয়েছে!', 'success');
+                });
+            }
+        });
+        
+        function showStatus(message, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show status-${type}`;
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
